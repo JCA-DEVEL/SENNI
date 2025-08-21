@@ -1,0 +1,80 @@
+#!/usr/bin/env ruby
+#
+# Project:  Senni
+# File:     run
+#
+# Copyright (C) 2025 JCA. All Rights Reserved.
+#
+
+require 'optparse'
+
+module Run
+  module_function
+
+  ROOT_DIR = ENV.fetch('NG_ROOT')
+  MAKE = ENV.fetch('MAKE')
+  BUILD_TYPE = ENV.fetch('NG_BUILD_TYPE')
+  QEMU = ENV.fetch('QEMU')
+
+  BOOT_DIR = File.join(ROOT_DIR, 'sources', 'boot')
+  ISO = File.join(BOOT_DIR, 'boot.iso')
+
+  @options = {
+    clean: false,
+    memory: '128M',
+  }
+
+  def parse_options
+    OptionParser.new do |opts|
+      opts.on('--clean', 'Clean build artifacts') do
+        @options[:clean] = true
+      end
+
+      opts.on('-mMEM', '--memory=MEM', 'Set memory size') do |mem|
+        @options[:memory] = mem
+      end
+
+      opts.on('-h', '--help', 'Show this help message') do
+        puts opts
+        exit
+      end
+    end.parse!
+  end
+
+  def clean
+    system(MAKE, '-C', ROOT_DIR, 'clean') or abort 'make clean failed'
+  end
+
+  def build_iso
+    system(MAKE, '-C', BOOT_DIR, File.basename(ISO)) or abort 'make failed'
+  end
+
+  def start_qemu
+    opts = %W[
+      -machine q35
+      -cpu qemu64
+      -accel tcg
+      -m #{@options[:memory]}
+      -boot d
+      -cdrom #{ISO}
+      -serial mon:stdio
+      -nographic
+      -no-reboot
+      -device isa-debug-exit
+    ]
+
+    opts << '-s' if BUILD_TYPE == 'debug'
+
+    exec QEMU, *opts
+  end
+
+  def run
+    parse_options
+
+    clean if @options[:clean]
+    build_iso
+    start_qemu
+  end
+end
+
+Run.run

@@ -1,0 +1,12 @@
+---
+BasedOnStyle: LLVM
+IndentWidth: 4
+NamespaceIndentation: All
+CompactNamespaces: true
+ShortNamespaceLines: 0
+ColumnLimit: 150
+BreakTemplateDeclarations: true
+AlignConsecutiveDeclarations: Consecutive
+AlignConsecutiveAssignments: Consecutive
+AlignConsecutiveMacros: Consecutive
+AlignConsecutiveBitFields: Consecutive

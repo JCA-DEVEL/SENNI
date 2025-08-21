@@ -1,0 +1,11 @@
+.DS_Store
+*.d
+*.o
+*.efi
+sources/tools/ovmf
+*.elf
+*.o.json
+compile_commands.json
+.cache
+*.iso
+sources/boot/limine

@@ -1,0 +1,13 @@
+#!/bin/sh
+#
+# Project:  Senni
+# File:     make
+#
+# Copyright (C) 2025 JCA. All Rights Reserved.
+#
+
+# ---------------------------------------------------------------------------- #
+# Wrapper to use make set by setup-env script instead of system make.          #
+# ---------------------------------------------------------------------------- #
+
+exec "$MAKE" "$@"

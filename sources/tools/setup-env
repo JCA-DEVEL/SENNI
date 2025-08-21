@@ -1,0 +1,97 @@
+#!/usr/bin/env ruby
+#
+# Project:  Senni
+# File:     setup-env
+#
+# Copyright (C) 2025 JCA. All Rights Reserved.
+#
+
+require 'etc'
+require 'shellwords'
+
+module SetupEnv
+  module_function
+
+  def root_dir
+    script_path = File.realpath(__FILE__)
+    File.expand_path('../../..', script_path)
+  end
+
+  def darwin?
+    RUBY_PLATFORM.include?('darwin')
+  end
+
+  def executable_file?(path)
+    File.executable?(path) && !File.directory?(path)
+  end
+
+  def check_command(cmd)
+    return cmd if executable_file?(cmd)
+
+    ENV['PATH'].split(File::PATH_SEPARATOR).each do |dir|
+      path = File.join(dir, cmd)
+      return path if executable_file?(path)
+    end
+
+    abort "#{cmd} not found"
+  end
+
+  def path_add(dir)
+    ENV['PATH'] = "#{dir}:#{ENV['PATH']}"
+  end
+
+  def find_compiler_tools
+    if darwin?
+      ENV['CXX'] ||= check_command(File.join(`brew --prefix llvm`.strip, 'bin', 'clang++'))
+      ENV['LD']  ||= check_command(File.join(`brew --prefix lld`.strip, 'bin', 'ld.lld'))
+    else
+      ENV['CXX'] ||= check_command('clang++')
+      ENV['LD']  ||= check_command('ld.lld')
+    end
+  end
+
+  def setup_make
+    ENV['MAKE'] ||= check_command('gmake') rescue check_command('make')
+
+    abort 'GNU make is required' unless `#{ENV['MAKE']} --version`.include?('GNU Make')
+
+    make_jobs = Etc.nprocessors
+    ENV['GNUMAKEFLAGS'] = "-j#{make_jobs} --no-print-directory"
+  end
+
+  def setup_ruby
+    path_add("#{`brew --prefix ruby`.strip}/bin") if darwin?
+    check_command('ruby')
+    ENV['RUBYOPT'] = '--disable-gems' # fast start
+  end
+
+  def setup_qemu
+    ENV['QEMU'] ||= check_command('qemu-system-x86_64')
+  end
+
+  def add_tools_to_path
+    path_add(File.join(root_dir, 'sources', 'tools'))
+  end
+
+  def write_environment
+    ENV.each do |key, value|
+      puts "export #{key}=#{Shellwords.escape(value)}"
+    end
+  end
+
+  def setup_environment
+    ENV['NG_ROOT'] = root_dir
+    ENV['NG_BUILD_TYPE'] ||= 'debug'
+
+    abort 'NG_BUILD_TYPE is invalid' unless %w[debug release].include?(ENV['NG_BUILD_TYPE'])
+
+    find_compiler_tools
+    setup_make
+    setup_ruby
+    setup_qemu
+    add_tools_to_path
+    write_environment
+  end
+end
+
+SetupEnv.setup_environment

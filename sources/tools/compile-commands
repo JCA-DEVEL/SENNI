@@ -1,0 +1,22 @@
+#!/usr/bin/env ruby
+#
+# Project:  Senni
+# File:     compile-commands
+#
+# Copyright (C) 2025 JCA. All Rights Reserved.
+#
+
+# ---------------------------------------------------------------------------- #
+# Merge compile_commands JSON files for clangd.                                #
+# ---------------------------------------------------------------------------- #
+
+files = ARGV
+
+merged = ''
+files.each do |file|
+  merged += File.read(file)
+end
+
+output_json = '[' + merged[0..-3] + ']'
+
+puts output_json

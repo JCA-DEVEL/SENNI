@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Attach to kernel",
+            "targetCreateCommands": [
+                "target create ${workspaceFolder}/sources/kernel/kernel.elf"
+            ],
+            "processCreateCommands": [
+                "gdb-remote 1234"
+            ],
+            "console": "internalConsole"
+        }
+    ]
+}

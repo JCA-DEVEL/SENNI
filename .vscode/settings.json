@@ -1,0 +1,72 @@
+{
+    "search.exclude": {
+        "include/efi": false
+    },
+    "files.associations": {
+        "__hash_table": "cpp",
+        "array": "cpp",
+        "limits": "cpp",
+        "ratio": "cpp",
+        "variant": "cpp",
+        "complex": "cpp",
+        "type_traits": "cpp",
+        "memory": "cpp",
+        "istream": "cpp",
+        "locale": "cpp",
+        "cstring": "cpp",
+        "__locale": "cpp",
+        "bitset": "cpp",
+        "vector": "cpp"
+    },
+    "doxdocgen.file.fileOrder": [
+        "custom"
+    ],
+    "doxdocgen.file.customTag": [
+        "Project:  Senni",
+        "File:     {file}",
+        "",
+        "Copyright (C) {year} JCA. All Rights Reserved.",
+    ],
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+    "explorer.sortOrder": "type",
+    "files.exclude": {
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true,
+        "**/*.o": true,
+        "**/*.d": true,
+        "**/*.elf": true,
+        "**/*.efi": true,
+        "**/*.o.json": true,
+        "**/compile_commands.json": true,
+        "**/.cache": true
+    },
+    "editor.formatOnSave": true,
+    "terminal.integrated.defaultProfile.osx": "zsh",
+    "terminal.integrated.defaultProfile.linux": "bash",
+    "terminal.integrated.profiles.osx": {
+        "zsh": {
+            "path": "zsh",
+            "args": [
+                "-l",
+                "-c",
+                "source <($(brew --prefix ruby)/bin/ruby --disable-gems ${workspaceFolder}/sources/tools/setup-env); exec zsh"
+            ]
+        }
+    },
+    "terminal.integrated.profiles.linux": {
+        "bash": {
+            "path": "bash",
+            "args": [
+                "-l",
+                "-c",
+                "source <(ruby --disable-gems ${workspaceFolder}/sources/tools/setup-env); exec bash"
+            ]
+        }
+    },
+    "comment-divider.mainHeaderAlign": "left"
+}
